@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Inline from './Inline.astro';
+import { texts, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { title, description, hero, install, early, project, status } = texts[lang];
+const docs = 'https://docs.runeengine.org';
+
+// The addresses stay the same from one version to the next.
+const unix = "curl --proto '=https' --tlsv1.2 -LsSf https://dist.runeengine.org/install.sh | sh";
+const windows = 'powershell -ExecutionPolicy Bypass -c "irm https://dist.runeengine.org/install.ps1 | iex"';
+
+// The project hello_world of runeengine/rune.
+const manifest = `[project]
+name = "hello_world"
+version = "0.1.0"
+rune = "0.0.2"
+
+[mods]
+minimal_mod = { path = "mods/minimal_mod" }`;
+---
+
+<Base {lang} {title} {description} translated>
+  <h1>{hero.heading}</h1>
+  <p>{hero.lead}</p>
+  <p>{early}</p>
+
+  <h2><Inline text={install.heading} /></h2>
+  <p>{install.unix}</p>
+  <pre><code>{unix}</code></pre>
+  <p>{install.windows}</p>
+  <pre><code>{windows}</code></pre>
+  <p><a href={`${docs}/installing.html`}>{install.platforms}</a></p>
+
+  <h2>{project.heading}</h2>
+  <p><Inline text={project.body} /></p>
+  <pre><code>{manifest}</code></pre>
+  <p><Inline text={project.run} /></p>
+  <ol>{project.steps.map((step) => <li>{step}</li>)}</ol>
+  <p><a href={`${docs}/running-a-project.html`}>{project.link}</a></p>
+
+  <h2>{status.works}</h2>
+  <ul>{status.worksItems.map((item) => <li><Inline text={item} /></li>)}</ul>
+
+  <h2>{status.notYet}</h2>
+  <ul>{status.notYetItems.map((item) => <li>{item}</li>)}</ul>
+</Base>
