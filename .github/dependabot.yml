@@ -1,0 +1,32 @@
+# Weekly updates of the npm packages and of the actions, which are pinned by commit SHA.
+
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    # A release is only taken once it has been out for a week, so that a compromised one is
+    # more likely to be caught first.
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

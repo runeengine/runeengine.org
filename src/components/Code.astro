@@ -1,0 +1,29 @@
+---
+// Code, highlighted when the site is built.
+import { codeToTokensBase, type ThemeRegistration } from 'shiki';
+
+interface Props {
+  code: string;
+  /** The grammar. `sh` suits a single command of PowerShell too, whose own leaves it plain. */
+  lang: 'sh' | 'toml';
+}
+const { code, lang } = Astro.props;
+
+// Shiki writes colors in `style` attributes, which the Content-Security-Policy refuses. The
+// "colors" of this theme are the classes of global.css instead.
+const theme: ThemeRegistration = {
+  name: 'classes',
+  fg: 'var(--plain)',
+  bg: 'var(--plain)',
+  settings: [
+    { scope: 'comment', settings: { foreground: 'var(--comment)' } },
+    { scope: ['entity.name.command', 'entity.name.section'], settings: { foreground: 'var(--name)' } },
+    { scope: ['constant.other.option', 'variable.other.key'], settings: { foreground: 'var(--key)' } },
+    { scope: 'string.quoted', settings: { foreground: 'var(--string)' } },
+  ],
+};
+const lines = await codeToTokensBase(code, { lang, theme });
+const kind = (color?: string) => color?.match(/^var\(--(comment|name|key|string)\)$/)?.[1];
+---
+
+<pre tabindex="0"><code>{lines.map((line, i) => <>{i > 0 && '\n'}{line.map((t) => (kind(t.color) ? <span class={kind(t.color)}>{t.content}</span> : t.content))}</>)}</code></pre>

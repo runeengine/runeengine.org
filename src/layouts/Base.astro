@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import { paths, texts, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** Whether the page exists in every language, at the addresses of `paths`. */
+  translated?: boolean;
+}
+const { lang, title, description, translated = false } = Astro.props;
+const { nav, footer } = texts[lang];
+const other: Lang = lang === 'en' ? 'ja' : 'en';
+const url = (path: string) => new URL(path, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {
+      translated && (
+        <>
+          <link rel="canonical" href={url(paths[lang])} />
+          <link rel="alternate" hreflang="en" href={url(paths.en)} />
+          <link rel="alternate" hreflang="ja" href={url(paths.ja)} />
+          <link rel="alternate" hreflang="x-default" href={url(paths.en)} />
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={url(paths[lang])} />
+        </>
+      )
+    }
+  </head>
+  <body>
+    <header>
+      <nav aria-label={nav.label}>
+        <a href={paths[lang]}>Rune</a>{' | '}
+        <a href="https://docs.runeengine.org">{nav.docs}</a>{' | '}
+        <a href="https://github.com/runeengine/rune">GitHub</a>{' | '}
+        <a href={paths[other]} lang={other} hreflang={other}>{nav.other}</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer><p>{footer.license}</p></footer>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+// The commands that install Rune, one tab for each system. The tabs are radio buttons, so they
+// work without the script, which picks the visitor's system and copies.
+import type { Text } from '../i18n';
+import Code from './Code.astro';
+
+interface Props {
+  text: Text['install'];
+}
+const { text } = Astro.props;
+
+// The addresses stay the same from one version to the next.
+const unix = "curl --proto '=https' --tlsv1.2 -LsSf https://dist.runeengine.org/install.sh | sh";
+const windows = 'powershell -ExecutionPolicy Bypass -c "irm https://dist.runeengine.org/install.ps1 | iex"';
+---
+
+<div class="card install">
+  <div class="bar">
+    <div class="tabs" role="radiogroup" aria-label={text.system}>
+      <label><input type="radio" name="system" value="unix" checked />{text.unix}</label>
+      <label><input type="radio" name="system" value="windows" />{text.windows}</label>
+    </div>
+    <button type="button" hidden aria-label={text.copy} title={text.copy} data-done={text.copied}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="copy"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></g>
+        <path class="done" d="M4 12.5l5 5L20 6.5" />
+      </svg>
+    </button>
+  </div>
+  <div class="unix"><Code code={unix} lang="sh" /></div>
+  <div class="windows"><Code code={windows} lang="sh" /></div>
+</div>
+
+<script>
+  import '../scripts/install';
+</script>

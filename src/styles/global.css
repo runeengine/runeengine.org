@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fafafa, #1b1b1d);
+  --raised: light-dark(#ececee, #303034);
+  --line: light-dark(#e2e2e5, #343438);
+  --muted: light-dark(#5c5c66, #a6a6b0);
+}
+body { max-width: 45rem; margin: 0 auto; padding: 1rem; font: 1rem/1.6 system-ui, sans-serif; }
+
+code { padding: 0.15em 0.4em; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: 0.875em ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; }
+
+.card { position: relative; margin: 1rem 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.card pre { margin: 0; padding: 1rem; overflow-x: auto; scrollbar-width: thin; }
+.card code { padding: 0; border: 0; background: none; font-size: 0.8125rem; line-height: 1.7; }
+.kind { position: absolute; top: 0.8rem; right: 1rem; font-size: 0.75rem; color: var(--muted); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 0.25rem; }
+.tabs label { padding: 0.3rem 0.75rem; border-radius: 7px; font-size: 0.875rem; color: var(--muted); cursor: pointer; }
+.tabs label:hover { color: inherit; }
+.tabs label:has(:checked) { background: var(--raised); color: inherit; }
+.tabs input { position: absolute; opacity: 0; pointer-events: none; }
+.install:has([value='unix']:checked) .windows, .install:has([value='windows']:checked) .unix { display: none; }
+.bar button { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+.bar button:hover { background: var(--raised); color: inherit; }
+.bar button[hidden], .copy, .done { display: none; }
+button:not(.copied) .copy, .copied .done { display: inline; }
+.bar .copied, .bar .copied:hover { color: light-dark(#0b6125, #8fd694); }
+.tabs label:has(:focus-visible), .bar button:focus-visible, .card pre:focus-visible { outline: 2px solid light-dark(#0a50a8, #8cc2ff); outline-offset: -1px; }
+
+/* The kinds of token, from Code.astro. */
+.comment { color: light-dark(#5f6368, #a0a0a0); }
+.name { color: light-dark(#6b2fb3, #cfa8ff); }
+.key { color: light-dark(#0a50a8, #8cc2ff); }
+.string { color: light-dark(#0b6125, #8fd694); }

@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Code from './Code.astro';
+import Inline from './Inline.astro';
+import Install from './Install.astro';
+import { texts, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { title, description, hero, install, early, project, status } = texts[lang];
+const docs = 'https://docs.runeengine.org';
+
+// The project hello_world of runeengine/rune.
+const manifest = `[project]
+name = "hello_world"
+version = "0.1.0"
+rune = "0.0.2"
+
+[mods]
+minimal_mod = { path = "mods/minimal_mod" }`;
+---
+
+<Base {lang} {title} {description} translated>
+  <h1>{hero.heading}</h1>
+  <p>{hero.lead}</p>
+  <p>{early}</p>
+
+  <h2><Inline text={install.heading} /></h2>
+  <Install text={install} />
+  <p><a href={`${docs}/installing.html`}>{install.platforms}</a></p>
+
+  <h2>{project.heading}</h2>
+  <p><Inline text={project.body} /></p>
+  <div class="card">
+    <span class="kind">TOML</span>
+    <Code code={manifest} lang="toml" />
+  </div>
+  <p><Inline text={project.run} /></p>
+  <ol>{project.steps.map((step) => <li>{step}</li>)}</ol>
+  <p><a href={`${docs}/running-a-project.html`}>{project.link}</a></p>
+
+  <h2>{status.works}</h2>
+  <ul>{status.worksItems.map((item) => <li><Inline text={item} /></li>)}</ul>
+
+  <h2>{status.notYet}</h2>
+  <ul>{status.notYetItems.map((item) => <li>{item}</li>)}</ul>
+</Base>
