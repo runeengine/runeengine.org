@@ -40,3 +40,32 @@ The first deployment adds the domain's DNS record, and fails if `runeengine.org`
 `www.runeengine.org` and plain HTTP lead to `https://runeengine.org`, by two things set by hand at
 Cloudflare: the Redirect Rule `site_canonical`, and the proxied `AAAA` record of `www` to `100::`, an
 address that discards what it is sent.
+
+## Updating dependencies
+
+[Dependabot](.github/dependabot.yml) opens weekly pull requests for the npm packages and the
+actions. [`dependabot-review.yml`](.github/workflows/dependabot-review.yml) has Claude review each,
+and post the review as a comment. Updates in the range of npm's `^` (1.2 to 1.3, 0.2.3 to 0.2.4) are
+merged, **and so deployed**, once Claude approves and the required checks pass. Breaking ones wait
+for a person.
+
+It works as in `runeengine/rune`, which has
+[the design](https://github.com/runeengine/rune/blob/main/docs/design/releasing.md#dependabot).
+To set it up, in this order:
+
+1. Make a ruleset for `main` that requires a pull request, and the checks `Build` and
+   `Lint workflows`. Without required checks, nothing is merged automatically.
+2. Make the environment `dependabot`, for the branch `main` only, without required reviewers.
+   Give it the secrets `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY`,
+   and `MERGE_APP_PRIVATE_KEY`, the key of a GitHub App that is installed on this repository and can
+   read and write Contents, Pull requests and Workflows.
+3. Allow the event `pull_request_target` for `dependabot-review.yml` alone (Settings, Actions,
+   Policies). GitHub blocks it by default in public repositories.
+4. Set the repository variable `MERGE_APP_CLIENT_ID` to the client ID of that App. Until then,
+   reviewing and merging are skipped.
+
+Turn on Dependabot alerts and security updates too (Settings, Advanced Security), to hear of
+vulnerable packages between the weekly updates.
+
+[`workflows.yml`](.github/workflows/workflows.yml) checks the workflows. Dependabot raises neither
+its actionlint image nor its zizmor version: raise them by hand.

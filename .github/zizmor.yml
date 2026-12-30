@@ -1,0 +1,8 @@
+# zizmor's settings (it checks the workflows, see workflows.yml).
+
+rules:
+  # `pull_request_target` runs with secrets. dependabot-review.yml uses it to run the workflow of
+  # `main` rather than the pull request's, only for Dependabot's, and never checks one out.
+  dangerous-triggers:
+    ignore:
+      - dependabot-review.yml
