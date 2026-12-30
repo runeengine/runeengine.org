@@ -1,0 +1,43 @@
+# Checks the workflows themselves. Not part of site.yml, whose runs on main deploy the site.
+
+name: Workflows
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Syntax, expressions, and the shell in `run:` (the image includes shellcheck).
+      # Dependabot does not update Docker images named here: raise it by hand.
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color
+
+      # Security: permissions, template injection, credentials, unpinned actions.
+      - name: zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # Pinned, and raised by hand like the actionlint image.
+          version: 1.33.1
+          # Findings fail the job and show as annotations, rather than going to code
+          # scanning, which would need `security-events: write`.
+          advanced-security: false
+          annotations: true
