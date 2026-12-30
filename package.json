@@ -13,13 +13,13 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "astro": "7.5.2",
-    "shiki": "4.6.1"
+    "astro": "7.5.3",
+    "shiki": "4.8.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "22.20.8",
     "typescript": "6.0.3",
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
